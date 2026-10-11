@@ -15,7 +15,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Elsewhere Walls",
-  description: "Wallpapers from worlds that don't exist.",
+  description:
+    "Download Moonlit Meadows: six free cinematic phone wallpapers from Elsewhere Walls. No account or email required.",
 };
 
 export default function RootLayout({
