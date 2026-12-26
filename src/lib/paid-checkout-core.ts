@@ -40,10 +40,17 @@ export function sessionFor(attempt:string,orderId:string,locationId:string,mode:
  if(!validAttempt(attempt)||!validId(orderId)||!validId(locationId))throw Error("Invalid checkout identifiers");
  return {attempt,orderId,sku:SKU,locationId,mode,createdAt:now,expiresAt:now+SESSION_MS};
 }
-export function trustedSquareCheckoutUrl(raw:string){
+export function trustedSquareCheckoutUrl(raw:string,mode:Mode){
  const u=new URL(raw),h=u.hostname.toLowerCase();
- if(u.protocol!=="https:"||u.username||u.password||u.port||!(h==="square.link"||h==="squareup.com"||h.endsWith(".squareup.com")||h==="squareupsandbox.com"||h.endsWith(".squareupsandbox.com")||h==="checkout.square.site"))throw Error("Invalid checkout link");
+ const trusted=mode==="sandbox"?h==="sandbox.square.link":h==="square.link"||h==="checkout.square.site";
+ if(u.protocol!=="https:"||u.username||u.password||u.port||!trusted)throw Error("Invalid checkout link");
  return u.toString();
+}
+export function validPrivatePack(meta:{pathname:string;size:number;url:string;contentType:string},expected:{path:string;bytes:number}){
+ try{
+ const u=new URL(meta.url);
+ return meta.pathname===expected.path&&meta.size===expected.bytes&&u.protocol==="https:"&&!u.username&&!u.password&&!u.port&&/^[a-z0-9]+\.private\.blob\.vercel-storage\.com$/.test(u.hostname)&&["application/zip","application/x-zip-compressed"].includes(meta.contentType);
+ }catch{return false}
 }
 export function checkoutRequest(attempt:string,locationId:string,origin:string,supportEmail:string){
  if(!validAttempt(attempt)||!validId(locationId))throw Error("Invalid checkout identifiers");

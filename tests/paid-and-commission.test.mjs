@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {sealSession,readSession,sessionFor,cookieName,checkoutRequest,verifySquarePayment,authorizeDownload,PRODUCT_NAME,SESSION_MS,trustedSquareCheckoutUrl,checkoutModeAllowed} from '../src/lib/paid-checkout-core.ts';
+import {sealSession,readSession,sessionFor,cookieName,checkoutRequest,verifySquarePayment,authorizeDownload,PRODUCT_NAME,SESSION_MS,trustedSquareCheckoutUrl,checkoutModeAllowed,validPrivatePack} from '../src/lib/paid-checkout-core.ts';
 import {validateCommission,commissionRatePath,commissionReceipt,storeCommission} from '../src/lib/commission-core.ts';
 const now=Date.now(),attempt='a'.repeat(32),secret='a'.repeat(64),locationId='location_1',mode='sandbox';
 const session=sessionFor(attempt,'order_1',locationId,mode,now),scope={attempt,locationId,mode};
@@ -12,7 +12,7 @@ function fixture(){
  return {order,payment,transport};
 }
 test('purchase session binding and expiry',()=>{const raw=sealSession(session,secret);assert.deepEqual(readSession(raw,secret,scope,now),session);for(const invalid of [undefined,raw+'x','bad'])assert.equal(readSession(invalid,secret,scope,now),null);assert.equal(readSession(raw,secret,{...scope,mode:'production'},now),null);assert.equal(readSession(raw,secret,{...scope,attempt:'b'.repeat(32)},now),null);assert.equal(readSession(raw,secret,scope,now+SESSION_MS),null);assert.notEqual(cookieName(attempt),cookieName('b'.repeat(32)));});
-test('server fixed pricing and safe provider URL',()=>{const r=checkoutRequest(attempt,locationId,'https://example.test','support@example.test');assert.equal(r.order.line_items[0].base_price_money.amount,199);assert.equal(r.idempotency_key,attempt);assert.equal(r.order.reference_id,attempt);assert.throws(()=>trustedSquareCheckoutUrl('https://squareup.com.attacker.test'));assert.throws(()=>trustedSquareCheckoutUrl('http://square.link'));});
+test('server fixed pricing and safe provider URL',()=>{const r=checkoutRequest(attempt,locationId,'https://example.test','support@example.test');assert.equal(r.order.line_items[0].base_price_money.amount,199);assert.equal(r.idempotency_key,attempt);assert.equal(r.order.reference_id,attempt);assert.throws(()=>trustedSquareCheckoutUrl('https://squareup.com.attacker.test','production'));assert.throws(()=>trustedSquareCheckoutUrl('http://square.link','production'));});
 test('verified payment and tax',async()=>{const f=fixture();assert.equal((await verifySquarePayment(session,f.transport)).status,'paid');f.order.total_tax_money=m(20);f.order.total_money=m(219);f.order.tenders[0].amount_money=m(219);f.payment.amount_money=m(219);f.payment.total_money=m(219);assert.equal((await verifySquarePayment(session,f.transport)).status,'paid')});
 for(const [label,modify,status] of [
  ['wrong amount',f=>f.order.line_items[0].base_price_money=m(1),'invalid'],
@@ -41,3 +41,14 @@ test('commission private write success, duplicate limit and failure',async()=>{
  assert.equal((await storeCommission(data,'192.0.2.11',secret,fail,10)).status,'unavailable');
 });
 test('deployment mode guard prevents preview real payments',()=>{assert.equal(checkoutModeAllowed('production','preview'),false);assert.equal(checkoutModeAllowed('production',undefined),false);assert.equal(checkoutModeAllowed('production','development'),false);assert.equal(checkoutModeAllowed('sandbox','preview'),true);assert.equal(checkoutModeAllowed('sandbox',undefined),true);assert.equal(checkoutModeAllowed('sandbox','production'),false);assert.equal(checkoutModeAllowed('production','production'),true);assert.equal(checkoutModeAllowed('invalid','preview'),false)});
+test('mode-specific Square host allowlist',()=>{
+ assert.equal(trustedSquareCheckoutUrl('https://sandbox.square.link/u/example','sandbox'),'https://sandbox.square.link/u/example');
+ assert.equal(trustedSquareCheckoutUrl('https://square.link/u/example','production'),'https://square.link/u/example');
+ assert.equal(trustedSquareCheckoutUrl('https://checkout.square.site/u/example','production'),'https://checkout.square.site/u/example');
+ for(const [url,mode] of [['https://square.link/u/example','sandbox'],['https://sandbox.square.link/u/example','production'],['https://sandbox.square.link.attacker.test/u/example','sandbox'],['https://fake@sandbox.square.link/u/example','sandbox'],['https://sandbox.square.link:8443/u/example','sandbox']])assert.throws(()=>trustedSquareCheckoutUrl(url,mode));
+});
+test('private pack accepts only exact private ZIP metadata and known MIME',()=>{
+ const expected={path:'paid/dark-fantasy-space-v1.zip',bytes:34342993},base={pathname:expected.path,size:expected.bytes,url:'https://abc123.private.blob.vercel-storage.com/paid/dark-fantasy-space-v1.zip',contentType:'application/zip'};
+ assert.equal(validPrivatePack(base,expected),true);assert.equal(validPrivatePack({...base,contentType:'application/x-zip-compressed'},expected),true);
+ for(const patch of [{contentType:'application/octet-stream'},{size:expected.bytes-1},{pathname:'wrong.zip'},{url:'https://abc123.public.blob.vercel-storage.com/paid/dark-fantasy-space-v1.zip'},{url:'https://abc123.private.blob.vercel-storage.com.attacker.test/paid/dark-fantasy-space-v1.zip'}])assert.equal(validPrivatePack({...base,...patch},expected),false);
+});
