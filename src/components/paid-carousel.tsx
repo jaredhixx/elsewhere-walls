@@ -11,6 +11,7 @@ export default function PaidCarousel({children}:{children:ReactNode}){
  const indexRef=useRef(0);
  const commanded=useRef<number|null>(null);
  const [index,setIndex]=useState(0);
+ const [phonePreview,setPhonePreview]=useState(true);
  const wallpapers=paidCollection.wallpapers;
  useEffect(()=>{
   const node=section.current;
@@ -37,9 +38,9 @@ export default function PaidCarousel({children}:{children:ReactNode}){
  };
  return <div ref={section} className="paid-feature paid-feature-conversion">
   <section aria-label="Dark Fantasy Space wallpaper previews" aria-roledescription="carousel" className="wallpaper-carousel paid-preview">
-   <div className="carousel-toolbar"><p className="carousel-label">Preview</p><div className="carousel-controls"><span aria-live="polite" className="carousel-counter">{String(index+1).padStart(2,"0")} / 09</span></div></div>
+   <div className="carousel-toolbar"><button type="button" className="phone-preview-toggle" aria-label="Show illustrative phone lock-screen preview" aria-pressed={phonePreview} onClick={()=>setPhonePreview(v=>!v)}>{phonePreview?"Phone":"Art"}</button><div className="carousel-controls"><span aria-live="polite" className="carousel-counter">{String(index+1).padStart(2,"0")} / 09</span></div></div>
    <div ref={track} id="paid-wallpaper-slides" tabIndex={0} aria-label="Swipe or use the arrows to explore nine wallpapers" onPointerDown={()=>{commanded.current=null}} onScroll={onScroll} onKeyDown={e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();go(indexRef.current+(e.key==="ArrowRight"?1:-1),"keyboard")}}} className="paid-slide-track">
-    {wallpapers.map((w,i)=><figure key={w.id} className="carousel-slide" role="group" aria-roledescription="slide" aria-label={(i+1)+" of "+wallpapers.length+": "+w.title}><div className="carousel-image"><Image src={"/artwork/dark-fantasy-space/"+w.id+".webp"} width={420} height={747} alt={w.alt} sizes="(max-width:767px) 42vw, 360px" loading={i===0?"eager":"lazy"}/></div><figcaption className="carousel-caption"><h3>{w.title}</h3><span className="preview-note">Watermarked preview</span></figcaption></figure>)}
+    {wallpapers.map((w,i)=><figure key={w.id} className="carousel-slide" role="group" aria-roledescription="slide" aria-label={(i+1)+" of "+wallpapers.length+": "+w.title}><div className={"carousel-image"+(phonePreview?" phone-preview-art":"")}><Image src={"/artwork/dark-fantasy-space/"+w.id+".webp"} width={420} height={747} alt={w.alt} sizes="(max-width:767px) 42vw, 360px" loading={i===0?"eager":"lazy"}/>{phonePreview&&<div className="phone-preview-overlay" aria-hidden="true"><span>9:41</span></div>}</div><figcaption className="carousel-caption"><h3>{w.title}</h3><span className="preview-note">{phonePreview?"Illustrative phone preview":"Watermarked art preview"}</span></figcaption></figure>)}
    </div>
    <div className="paid-arrow-row"><button type="button" aria-label="Previous wallpaper" aria-controls="paid-wallpaper-slides" disabled={index===0} onClick={()=>go(index-1,"arrow")} className="carousel-arrow">&#8592;</button><span>Swipe to explore</span><button type="button" aria-label="Next wallpaper" aria-controls="paid-wallpaper-slides" disabled={index===wallpapers.length-1} onClick={()=>go(index+1,"arrow")} className="carousel-arrow">&#8594;</button></div>
   </section>
