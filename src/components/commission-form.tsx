@@ -1,5 +1,6 @@
 "use client";
 import { useState,type FormEvent } from "react";
+import {premiumEvent} from "@/lib/premium-analytics";
 const TYPES=["Phone wallpaper","Desktop wallpaper","Matching wallpaper set","Other original art"]; const DEVICES=["iPhone","Android phone","Desktop / laptop","Tablet","Other / multiple devices"];
 export default function CommissionForm({enabled}:{enabled:boolean}){
  const [busy,setBusy]=useState(false),[receipt,setReceipt]=useState(""),[error,setError]=useState("");
@@ -10,7 +11,7 @@ export default function CommissionForm({enabled}:{enabled:boolean}){
  const data=Object.fromEntries(fd);const res=await fetch("/api/commissions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...data,consent:fd.get("consent")==="on"})});
  const body=await res.json();
  if(!res.ok||typeof body.receipt!=="string"){setError(body.error||"Your request wasn't saved. Please try again.");return}
- setReceipt(body.receipt);f.reset();
+ setReceipt(body.receipt);premiumEvent("commission_receipt");f.reset();
  }catch{setError("Your request wasn't saved. Please try again.")}finally{setBusy(false)}
  }
  return <section id="commissions" className="commission-section" aria-labelledby="commission-title">

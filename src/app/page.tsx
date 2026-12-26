@@ -54,27 +54,28 @@ export default function Home() { const checkout=checkoutConfig();
           </div>
           <div className="store-hero-art" aria-label="Two Elsewhere wallpaper worlds">
             <Image src="/artwork/moonlit-meadows/moonlit-tree.webp" alt="A moonlit meadow and solitary tree" width={940} height={1672} sizes="(max-width:767px) 38vw, 230px" className="hero-art-secondary" />
-            <Image src="/artwork/dark-fantasy-space/crimson-herald.webp" alt="A cloaked herald under a fiery black hole, preview" width={420} height={747} sizes="(max-width:767px) 50vw, 310px" preload className="hero-art-primary" />
+            <Image src="/artwork/dark-fantasy-space/crimson-herald.webp" alt="A cloaked herald under a fiery black hole, preview" width={420} height={747} sizes="(max-width:767px) 50vw, 310px" loading="lazy" className="hero-art-primary" />
             <span className="hero-art-label">Two worlds · one screen</span>
           </div>
         </section>
         <section id="dark-fantasy-space" className="collection-intro paid-collection" aria-labelledby="paid-title">
           <div className="collection-heading paid-heading">
             <p className="eyebrow">Collection 002 / Premium wallpapers</p>
-            <div className="paid-title-row"><h2 id="paid-title">{paidCollection.title}</h2><span className="price-tag">{paidCollection.priceLabel}</span></div>
+            <div className="paid-title-row"><h2 id="paid-title">{paidCollection.title}</h2></div>
             <p className="collection-description">{paidCollection.description}</p>
           </div>
-          <div className="paid-feature">
-            <PaidCarousel/>
+          <PaidCarousel>
             <div className="paid-feature-copy">
-              <p className="eyebrow">A collection from the stars</p>
-              <h3>Nine original worlds, one download.</h3>
-              <p>Native-resolution PNGs without preview watermarks. Made for a vertical phone screen, with the ink, rich color and distant horizons that define Elsewhere.</p>
-              <dl className="pack-facts"><div><dt>Wallpapers</dt><dd>9 original PNGs</dd></div><div><dt>Format</dt><dd>{paidCollection.width} × {paidCollection.height} pixels</dd></div><div><dt>Download</dt><dd>ZIP · 34.3 MB</dd></div><div><dt>Price</dt><dd>{paidCollection.priceLabel} USD · one time</dd></div></dl>
+              <p className="eyebrow">Nine original phone wallpapers</p>
+              <h3>Own the collection.</h3>
+              <p>High-detail, native-resolution PNGs without preview watermarks.</p>
+              <p className="paid-quick-facts">9 PNGs <span aria-hidden="true">/</span> One-time $1.99 USD</p>
               <PaidCheckout enabled={!!checkout} sandbox={checkout?.mode==="sandbox"}/>
-              <p className="collection-description">Personal wallpaper use only. Preview images on this page are reduced in size and watermarked; the original files are not.</p>
+              <p className="paid-trust">No Elsewhere account. ZIP download after payment verification.</p>
             </div>
-          </div>
+          </PaidCarousel>
+          <dl className="paid-specs"><div><dt>Format</dt><dd>{paidCollection.width} x {paidCollection.height} px</dd></div><div><dt>Download</dt><dd>ZIP / 34.3 MB</dd></div><div><dt>Use</dt><dd>Personal wallpaper use only</dd></div></dl>
+          <p className="collection-description paid-spec-note">The originals are not watermarked. <a className="resume-link" href="#install-guide">How to save on your phone</a></p>
         </section>
 
         <section
@@ -102,6 +103,7 @@ export default function Home() { const checkout=checkoutConfig();
             </div>
 
             <DownloadExperience />
+            <a className="store-secondary free-premium-link" href="#dark-fantasy-space">Explore our premium collection</a>
           </div>
 
           <details id="install-guide" className="saving-help">
