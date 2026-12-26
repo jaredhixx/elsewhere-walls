@@ -1,13 +1,13 @@
 import "server-only";
 import { head, issueSignedToken, presignUrl } from "@vercel/blob";
 import { paidCollection } from "./paid-collection";
-import { SIGNED_LINK_MS, type Mode, type SquareTransport } from "./paid-checkout-core";
+import { SIGNED_LINK_MS, checkoutModeAllowed, type Mode, type SquareTransport } from "./paid-checkout-core";
 
 export type CheckoutConfig={origin:string;locationId:string;accessToken:string;cookieSecret:string;supportEmail:string;mode:Mode;blobPath:string;};
 export function checkoutConfig():CheckoutConfig|null{
  if(process.env.ELSEWHERE_CHECKOUT_ENABLED!=="true")return null;
  const {SQUARE_LOCATION_ID:locationId,SQUARE_ACCESS_TOKEN:accessToken,ELSEWHERE_CHECKOUT_SECRET:cookieSecret,ELSEWHERE_SUPPORT_EMAIL:supportEmail,ELSEWHERE_SITE_ORIGIN:origin,SQUARE_ENVIRONMENT:mode,ELSEWHERE_PRIVATE_PACK_PATH:blobPath}=process.env;
- if(!locationId||!/^[A-Za-z0-9_-]{1,128}$/.test(locationId)||!accessToken||!cookieSecret||cookieSecret.length<32||!supportEmail||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail)||!origin||!(mode==="production"||mode==="sandbox")||blobPath!==paidCollection.privatePath)return null;
+ if(!locationId||!/^[A-Za-z0-9_-]{1,128}$/.test(locationId)||!accessToken||!cookieSecret||cookieSecret.length<32||!supportEmail||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail)||!origin||!checkoutModeAllowed(mode,process.env.VERCEL_ENV)||blobPath!==paidCollection.privatePath)return null;
  try{const u=new URL(origin);if(u.protocol!=="https:"||u.origin!==origin||u.username||u.password)return null;if(mode==="production"&&!["https://elsewherewalls.com","https://www.elsewherewalls.com"].includes(origin))return null;}catch{return null}
  if(!process.env.BLOB_READ_WRITE_TOKEN&&!(process.env.VERCEL_OIDC_TOKEN&&process.env.BLOB_STORE_ID))return null;
  return {origin,locationId,accessToken,cookieSecret,supportEmail,mode,blobPath};

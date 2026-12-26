@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {sealSession,readSession,sessionFor,cookieName,checkoutRequest,verifySquarePayment,authorizeDownload,PRODUCT_NAME,SESSION_MS,trustedSquareCheckoutUrl} from '../src/lib/paid-checkout-core.ts';
+import {sealSession,readSession,sessionFor,cookieName,checkoutRequest,verifySquarePayment,authorizeDownload,PRODUCT_NAME,SESSION_MS,trustedSquareCheckoutUrl,checkoutModeAllowed} from '../src/lib/paid-checkout-core.ts';
 import {validateCommission,commissionRatePath,commissionReceipt,storeCommission} from '../src/lib/commission-core.ts';
 const now=Date.now(),attempt='a'.repeat(32),secret='a'.repeat(64),locationId='location_1',mode='sandbox';
 const session=sessionFor(attempt,'order_1',locationId,mode,now),scope={attempt,locationId,mode};
@@ -40,3 +40,4 @@ test('commission private write success, duplicate limit and failure',async()=>{
  const fail=async(path,value)=>{if(path.startsWith('commissions/requests/'))throw Error('write failed');await write(path,value)};
  assert.equal((await storeCommission(data,'192.0.2.11',secret,fail,10)).status,'unavailable');
 });
+test('deployment mode guard prevents preview real payments',()=>{assert.equal(checkoutModeAllowed('production','preview'),false);assert.equal(checkoutModeAllowed('production',undefined),false);assert.equal(checkoutModeAllowed('production','development'),false);assert.equal(checkoutModeAllowed('sandbox','preview'),true);assert.equal(checkoutModeAllowed('sandbox',undefined),true);assert.equal(checkoutModeAllowed('sandbox','production'),false);assert.equal(checkoutModeAllowed('production','production'),true);assert.equal(checkoutModeAllowed('invalid','preview'),false)});

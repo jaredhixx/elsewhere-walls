@@ -6,6 +6,8 @@ export const CURRENCY="USD";
 export const SESSION_MS=7*24*60*60*1000;
 export const SIGNED_LINK_MS=5*60*1000;
 export type Mode="sandbox"|"production";
+/** Preview and local deployments may only use Square Sandbox. Production requires a confirmed Vercel production deployment. */
+export function checkoutModeAllowed(mode:unknown,vercelEnv:string|undefined):mode is Mode{return mode==="sandbox" ? vercelEnv!=="production" : mode==="production" && vercelEnv==="production";}
 export type Session={attempt:string;orderId:string;sku:typeof SKU;locationId:string;mode:Mode;createdAt:number;expiresAt:number};
 export type SquareTransport=(path:string,init?:RequestInit)=>Promise<unknown>;
 type JsonMap=Record<string,unknown>;
