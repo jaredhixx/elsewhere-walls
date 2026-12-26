@@ -12,24 +12,23 @@ export default function DownloadExperience() {
 
   useEffect(() => {
     const mainAction = mainActionRef.current;
+    const freeSection = document.getElementById("moonlit-meadows");
 
-    if (!mainAction || !("IntersectionObserver" in window)) {
+    if (!mainAction || !freeSection || !("IntersectionObserver" in window)) {
       return;
     }
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setShowMobileBar(!entry.isIntersecting);
-      },
-      {
-        threshold: 0,
-        rootMargin: "0px 0px -90px 0px",
-      }
-    );
-
+    let visible = false, actionVisible = false;
+    const update = () => setShowMobileBar(visible && !actionVisible);
+    const observer = new IntersectionObserver(([entry]) => {
+      actionVisible = entry.isIntersecting; update();
+    }, { threshold: 0, rootMargin: "0px 0px -90px 0px" });
+    const sectionObserver = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting; update();
+    }, { threshold: 0, rootMargin: "-80px 0px -100px 0px" });
     observer.observe(mainAction);
-
-    return () => observer.disconnect();
+    sectionObserver.observe(freeSection);
+    return () => { observer.disconnect(); sectionObserver.disconnect(); };
   }, []);
 
   function requestDownload(location: "main" | "mobile_bar") {

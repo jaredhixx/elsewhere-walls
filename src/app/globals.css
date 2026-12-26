@@ -720,3 +720,72 @@ p {
     scroll-behavior: auto !important;
   }
 }
+/* Art-first storefront: existing Elsewhere palette, type, and original artwork remain. */
+.store-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 24px;border-bottom:1px solid var(--border)}
+.store-nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);font-size:12px;letter-spacing:.02em}
+.store-nav a:hover,.resume-link:hover,.store-secondary:hover{color:var(--accent-hover)}
+.store-hero{display:grid;gap:24px;padding:38px 0;border-bottom:1px solid var(--border);overflow:hidden}
+.store-hero-copy{display:grid;align-content:center;gap:18px}
+.store-hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(44px,12vw,90px);letter-spacing:-.06em;line-height:.98}
+.store-hero-copy>p:not(.eyebrow){font-size:15px;line-height:1.7;color:var(--muted);max-width:420px}
+.store-hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.store-hero-actions .primary-link{min-height:48px;padding:0 22px}
+.store-secondary,.resume-link{font-size:13px;color:var(--accent);font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+.store-hero-art{position:relative;isolation:isolate;margin:0 auto;min-height:310px;display:flex;align-items:center;justify-content:center;width:min(100%,450px);padding:18px 16px 30px;gap:12px}
+.store-hero-art:before{content:"";position:absolute;inset:8% 4%;background:radial-gradient(ellipse,#5130444a,transparent 75%);z-index:-1}
+.store-hero-art img{width:44%;object-fit:cover;aspect-ratio:9/16;height:auto;border:1px solid var(--border-strong);border-radius:6px;box-shadow:0 16px 28px #0009}
+.store-hero-art .hero-art-secondary{transform:translate(10px,-9px) rotate(-7deg)}
+.store-hero-art .hero-art-primary{width:53%;transform:translate(-5px,4px) rotate(4deg);z-index:1}
+.hero-art-label{position:absolute;bottom:0;left:0;right:0;color:var(--muted);font-size:10px;letter-spacing:.15em;text-align:center;text-transform:uppercase}
+.paid-collection,.free-collection{padding:36px 0 26px;scroll-margin-top:12px}
+.paid-title-row{display:flex;align-items:flex-start;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:9px}
+.paid-title-row h2{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(30px,8vw,58px);font-weight:400;letter-spacing:-.045em;line-height:1.08}
+.price-tag{font-size:15px;line-height:1;padding:9px 13px;border:1px solid #8e653c;border-radius:999px;color:var(--accent);background:#d9a35f0e}
+.free-price{border-color:var(--border-strong);color:var(--muted);background:var(--surface)}
+.paid-feature{display:grid;gap:24px;margin-top:20px}
+.paid-feature-copy{background:linear-gradient(145deg,#13171d,#151219);border:1px solid var(--border);padding:22px;display:grid;gap:16px;align-content:center}
+.paid-feature-copy h3,.store-faq h2,.purchase-panel h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.04em;font-size:clamp(28px,6vw,42px);line-height:1.12}
+.paid-feature-copy>p:not(.eyebrow),.purchase-panel>p{color:var(--muted);font-size:14px;line-height:1.65}
+.pack-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin:0;background:var(--border)}
+.pack-facts div{padding:12px;background:var(--surface);min-width:0}
+.pack-facts dt{color:var(--muted);font-size:12px;margin-bottom:6px}
+.pack-facts dd{font-size:13px;line-height:1.4;margin:0;overflow-wrap:anywhere}
+.paid-buy{width:100%;min-height:52px}
+.paid-buy:disabled{background:var(--surface-soft);color:var(--muted);border:1px solid var(--border-strong);cursor:not-allowed}
+.preview-note{font-size:12px;color:var(--muted)}
+.paid-action .download-note{font-size:12px;line-height:1.5}
+.store-faq{padding:38px 0;display:grid;gap:18px;border-top:1px solid var(--border)}
+.store-faq .saving-help{margin:0}
+.purchase-panel{max-width:620px;margin:44px auto;padding:28px 18px;display:grid;gap:18px;background:var(--surface);border:1px solid var(--border)}
+.purchase-panel>a:not(.primary-link){display:flex;align-items:center;min-height:44px;color:var(--accent)}
+.purchase-panel .primary-link{min-height:48px;padding:8px 14px;text-align:center}
+@media(min-width:768px){
+ .store-nav{justify-content:flex-end}
+ .store-hero{grid-template-columns:1fr .9fr;align-items:center;gap:42px;padding:48px 0}
+ .store-hero-art{width:100%;min-height:430px}
+ .paid-feature{grid-template-columns:minmax(280px,1fr) minmax(320px,1fr);align-items:center;gap:44px}
+ .paid-feature-copy{padding:34px}
+ .paid-collection,.free-collection{padding:48px 0 38px}
+ .purchase-panel{padding:36px}
+}
+@media(max-width:359px){.store-nav{gap:2px 13px}.store-hero-art{min-height:250px}.paid-feature-copy{padding:16px}.pack-facts{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.store-hero-art img{transform:none}}
+
+.commission-section{border-top:1px solid var(--border);padding:38px 0;display:grid;gap:18px}
+.commission-section h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.04em;font-size:clamp(30px,7vw,44px)}
+.commission-section p{color:var(--muted);font-size:14px;line-height:1.65}
+.commission-form{padding:20px;display:grid;gap:16px;border:1px solid var(--border);background:var(--surface)}
+.commission-form label{display:grid;gap:6px;font-size:13px;color:var(--muted)}
+.commission-form input:not([type=checkbox]),.commission-form select,.commission-form textarea{font:inherit;font-size:16px;color:var(--foreground);background:var(--background);width:100%;min-width:0;min-height:44px;padding:10px;border:1px solid var(--border-strong);border-radius:4px}
+.commission-pair{display:grid;gap:14px}
+.commission-form .commission-consent{display:flex;align-items:flex-start;gap:12px;line-height:1.5;min-height:44px}
+.commission-consent input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+.commission-notice{border:1px solid var(--border);padding:14px;overflow-wrap:anywhere}
+.commission-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+@media(min-width:768px){.commission-pair{grid-template-columns:1fr 1fr}.commission-section{grid-template-columns:minmax(250px,.65fr) minmax(360px,1fr);align-items:start}}
+/* Keep paid and free collection grids constrained on narrow phones. */
+.paid-collection,.paid-feature,.paid-feature-copy,.paid-feature .wallpaper-carousel,.paid-feature .carousel-slide,.paid-feature .carousel-image{min-width:0;max-width:100%}
+.paid-feature{grid-template-columns:minmax(0,1fr)}
+.paid-feature .wallpaper-carousel{width:100%;max-width:min(360px,100%) !important}
+@media(min-width:768px){.paid-feature{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.commission-notice a{color:var(--accent);overflow-wrap:anywhere}

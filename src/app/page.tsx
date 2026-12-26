@@ -1,4 +1,11 @@
 import Link from "next/link";
+import Image from "next/image";
+import CommissionForm from "@/components/commission-form";
+import { commissionConfig } from "@/lib/commission-server";
+import PaidCheckout from "@/components/paid-checkout";
+import PaidCarousel from "@/components/paid-carousel";
+import { paidCollection } from "@/lib/paid-collection";
+import { checkoutConfig } from "@/lib/paid-checkout-server";
 import WallpaperCarousel from "@/components/wallpaper-carousel";
 import DownloadExperience from "@/components/download-experience";
 import {
@@ -7,7 +14,7 @@ import {
 } from "@/components/tracked-actions";
 import { freeCollection as collection } from "@/lib/collections";
 
-export default function Home() {
+export default function Home() { const checkout=checkoutConfig();
   return (
     <main className="bg-background text-foreground">
       <div className="site-shell">
@@ -29,8 +36,49 @@ export default function Home() {
           </TrackedLink>
         </header>
 
+        <nav className="store-nav" aria-label="Wallpaper collections">
+          <a href="#dark-fantasy-space">Premium</a>
+          <a href="#moonlit-meadows">Free</a>
+          <a href="#install-guide">Install guide</a><a href="#commissions">Custom art</a>
+          <Link href="/purchase/resume">Resume download</Link>
+        </nav>
+        <section className="store-hero" aria-labelledby="store-title">
+          <div className="store-hero-copy">
+            <p className="eyebrow">Elsewhere Walls / Original collections</p>
+            <h1 id="store-title">Find your<br/>elsewhere.</h1>
+            <p>Illustrated worlds for the screen you carry everywhere. From peaceful moonlit landscapes to faraway cosmic horizons.</p>
+            <div className="store-hero-actions">
+              <a className="primary-link" href="#dark-fantasy-space">Explore premium →</a>
+              <a className="store-secondary" href="#moonlit-meadows">Browse free wallpapers</a>
+            </div>
+          </div>
+          <div className="store-hero-art" aria-label="Two Elsewhere wallpaper worlds">
+            <Image src="/artwork/moonlit-meadows/moonlit-tree.webp" alt="A moonlit meadow and solitary tree" width={940} height={1672} sizes="(max-width:767px) 38vw, 230px" className="hero-art-secondary" />
+            <Image src="/artwork/dark-fantasy-space/crimson-herald.webp" alt="A cloaked herald under a fiery black hole, preview" width={420} height={747} sizes="(max-width:767px) 50vw, 310px" preload className="hero-art-primary" />
+            <span className="hero-art-label">Two worlds · one screen</span>
+          </div>
+        </section>
+        <section id="dark-fantasy-space" className="collection-intro paid-collection" aria-labelledby="paid-title">
+          <div className="collection-heading paid-heading">
+            <p className="eyebrow">Collection 002 / Premium wallpapers</p>
+            <div className="paid-title-row"><h2 id="paid-title">{paidCollection.title}</h2><span className="price-tag">{paidCollection.priceLabel}</span></div>
+            <p className="collection-description">{paidCollection.description}</p>
+          </div>
+          <div className="paid-feature">
+            <PaidCarousel/>
+            <div className="paid-feature-copy">
+              <p className="eyebrow">A collection from the stars</p>
+              <h3>Nine original worlds, one download.</h3>
+              <p>Native-resolution PNGs without preview watermarks. Made for a vertical phone screen, with the ink, rich color and distant horizons that define Elsewhere.</p>
+              <dl className="pack-facts"><div><dt>Wallpapers</dt><dd>9 original PNGs</dd></div><div><dt>Format</dt><dd>{paidCollection.width} × {paidCollection.height} pixels</dd></div><div><dt>Download</dt><dd>ZIP · 34.3 MB</dd></div><div><dt>Price</dt><dd>{paidCollection.priceLabel} USD · one time</dd></div></dl>
+              <PaidCheckout enabled={!!checkout} sandbox={checkout?.mode==="sandbox"}/>
+              <p className="collection-description">Personal wallpaper use only. Preview images on this page are reduced in size and watermarked; the original files are not.</p>
+            </div>
+          </div>
+        </section>
+
         <section
-          className="collection-intro"
+          id="moonlit-meadows" className="collection-intro free-collection"
           aria-labelledby="collection-title"
         >
           <div className="collection-heading">
@@ -38,7 +86,7 @@ export default function Home() {
               Collection 001 / Free wallpapers
             </p>
 
-            <h1 id="collection-title">{collection.title}</h1>
+            <div className="paid-title-row"><h2 id="collection-title">{collection.title}</h2><span className="price-tag free-price">Free</span></div>
 
             <p className="collection-description">
               Moonlit fields. Distant hills. A quieter screen.
@@ -56,7 +104,7 @@ export default function Home() {
             <DownloadExperience />
           </div>
 
-          <details className="saving-help">
+          <details id="install-guide" className="saving-help">
             <summary>How to save on your phone</summary>
 
             <div className="saving-help-content">
@@ -64,7 +112,7 @@ export default function Home() {
                 <strong>iPhone</strong>
                 <br />
                 Download the pack, open it in Files, and tap the ZIP
-                to unpack it. Open a JPG, then choose Share → Save
+                to unpack it. Open an image, then choose Share → Save
                 Image. You can then set it as your wallpaper from
                 Photos or Settings.
               </p>
@@ -73,7 +121,7 @@ export default function Home() {
                 <strong>Android</strong>
                 <br />
                 Download the pack and extract it in your Files app.
-                Open a JPG in your gallery and choose Set as
+                Open a PNG or JPG in your gallery and choose Set as
                 wallpaper. You can also use Save JPG beneath an
                 individual preview.
               </p>
@@ -88,7 +136,7 @@ export default function Home() {
               <p>
                 Six original JPG files, {collection.width} ×{" "}
                 {collection.height} pixels each. On desktop, extract
-                the ZIP from your Downloads folder.
+                the ZIP from your Downloads folder. Dark Fantasy Space includes nine original PNG files.
               </p>
             </div>
           </details>
@@ -212,7 +260,16 @@ export default function Home() {
           </div>
         </details>
 
-        <footer className="site-footer">
+        <CommissionForm enabled={!!commissionConfig()}/><section id="questions" className="store-faq" aria-labelledby="faq-title">
+          <p className="eyebrow">Before you download</p>
+          <h2 id="faq-title">A little help.</h2>
+          <details className="saving-help"><summary>What do I receive?</summary><div className="saving-help-content"><p>Free collections contain original JPG files. Premium Dark Fantasy Space includes nine original PNGs in one ZIP, without the preview watermarks. Native dimensions are listed with each collection.</p></div></details>
+          <details className="saving-help"><summary>How does premium checkout work?</summary><div className="saving-help-content"><p>When enabled, Square hosts the payment page. After payment is independently verified, your download is offered in the same browser. We never handle card numbers. No subscription or customer account is required.</p></div></details>
+          <details className="saving-help"><summary>I paid but did not get my download.</summary><div className="saving-help-content"><p>Open this site in the browser where you paid, then <Link className="resume-link" href="/purchase/resume">resume your download</Link>. You can recheck and download for seven days. If you lost your browser session, use the support contact on your Square receipt and include the receipt number and purchase email. Never share card details.</p></div></details>
+          <details className="saving-help"><summary>Can I share or resell the files?</summary><div className="saving-help-content"><p>They are made for your personal screen. Please share the collection page, not the master files. No resale or redistribution.</p></div></details>
+          <p className="collection-description">Elsewhere is an independent wallpaper studio creating illustrated digital worlds for your everyday screen.</p>
+        </section>
+        <footer className="site-footer"><a href="mailto:contact.hixx@gmail.com">Contact the studio</a>
           <p>© 2026 Elsewhere Walls</p>
 
           <a

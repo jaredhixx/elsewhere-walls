@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
+import StoreAnalytics from "@/components/store-analytics";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Elsewhere Walls",
   description:
-    "Download Moonlit Meadows: six free cinematic phone wallpapers from Elsewhere Walls. No account or email required.",
+    "Explore free and premium original cinematic phone wallpapers from Elsewhere Walls.",
 };
 
 export default function RootLayout({
@@ -31,7 +31,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         {children}
-        <Analytics />
+        <StoreAnalytics />
       </body>
     </html>
   );
