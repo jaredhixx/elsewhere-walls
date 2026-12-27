@@ -1,288 +1,46 @@
 import Link from "next/link";
 import Image from "next/image";
+import CampaignCapture from "@/components/campaign-capture";
 import CommissionForm from "@/components/commission-form";
-import { commissionConfig } from "@/lib/commission-server";
-import PaidCheckout from "@/components/paid-checkout";
-import PaidCarousel from "@/components/paid-carousel";
-import { paidCollection } from "@/lib/paid-collection";
-import { checkoutConfig } from "@/lib/paid-checkout-server";
+import {commissionConfig} from "@/lib/commission-server";
 import WallpaperCarousel from "@/components/wallpaper-carousel";
 import DownloadExperience from "@/components/download-experience";
-import {
-  TrackedForm,
-  TrackedLink,
-} from "@/components/tracked-actions";
-import { freeCollection as collection } from "@/lib/collections";
+import {TrackedForm,TrackedLink} from "@/components/tracked-actions";
 
-export default function Home() { const checkout=checkoutConfig();
-  return (
-    <main className="bg-background text-foreground">
-      <div className="site-shell">
-        <header className="site-header">
-          <Link href="/" className="site-wordmark">
-            Elsewhere
-          </Link>
+import {paidPacks,paidBundle} from "@/lib/store-catalog";
+import {findProduct} from "@/lib/product-contract";
+import styles from "./storefront.module.css";
+const usd=(cents:number)=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(cents/100);
 
-          <TrackedLink
-            href="https://ko-fi.com/elsewherewalls"
-            target="_blank"
-            rel="noopener noreferrer"
-            event="kofi_click"
-            item="header"
-            className="header-support"
-          >
-            Support the studio
-            <span aria-hidden="true"> ↗</span>
-          </TrackedLink>
-        </header>
 
-        <nav className="store-nav" aria-label="Wallpaper collections">
-          <a href="#dark-fantasy-space">Premium</a>
-          <a href="#moonlit-meadows">Free</a>
-          <a href="#install-guide">Install guide</a><a href="#commissions">Custom art</a>
-          <Link href="/purchase/resume">Resume download</Link>
-        </nav>
-        <section className="store-hero" aria-labelledby="store-title">
-          <div className="store-hero-copy">
-            <p className="eyebrow">Elsewhere Walls / Original collections</p>
-            <h1 id="store-title">Find your<br/>elsewhere.</h1>
-            <p>Illustrated worlds for the screen you carry everywhere. From peaceful moonlit landscapes to faraway cosmic horizons.</p>
-            <div className="store-hero-actions">
-              <a className="primary-link" href="#dark-fantasy-space">Explore premium →</a>
-              <a className="store-secondary" href="#moonlit-meadows">Browse free wallpapers</a>
-            </div>
-          </div>
-          <div className="store-hero-art" aria-label="Two Elsewhere wallpaper worlds">
-            <Image src="/artwork/moonlit-meadows/moonlit-tree.webp" alt="A moonlit meadow and solitary tree" width={940} height={1672} sizes="(max-width:767px) 38vw, 230px" className="hero-art-secondary" />
-            <Image src="/artwork/dark-fantasy-space/crimson-herald.webp" alt="A cloaked herald under a fiery black hole, preview" width={420} height={747} sizes="(max-width:767px) 50vw, 310px" loading="lazy" className="hero-art-primary" />
-            <span className="hero-art-label">Two worlds · one screen</span>
-          </div>
-        </section>
-        <section id="dark-fantasy-space" className="collection-intro paid-collection" aria-labelledby="paid-title">
-          <div className="collection-heading paid-heading">
-            <p className="eyebrow">Collection 002 / Premium wallpapers</p>
-            <div className="paid-title-row"><h2 id="paid-title">{paidCollection.title}</h2></div>
-            <p className="collection-description">{paidCollection.description}</p>
-          </div>
-          <PaidCarousel>
-            <div className="paid-feature-copy">
-              <p className="eyebrow">Nine original phone wallpapers</p>
-              <h3>Own the collection.</h3>
-              <p>High-detail, native-resolution PNGs without preview watermarks.</p>
-              <p className="paid-quick-facts">9 PNGs <span aria-hidden="true">/</span> One-time $1.99 USD</p>
-              <PaidCheckout enabled={!!checkout} sandbox={checkout?.mode==="sandbox"}/>
-              <p className="paid-trust">No Elsewhere account. ZIP download after payment verification.</p>
-            </div>
-          </PaidCarousel>
-          <dl className="paid-specs"><div><dt>Format</dt><dd>{paidCollection.width} x {paidCollection.height} px</dd></div><div><dt>Download</dt><dd>ZIP / 34.3 MB</dd></div><div><dt>Use</dt><dd>Personal wallpaper use only</dd></div></dl>
-          <p className="collection-description paid-spec-note">The originals are not watermarked. <a className="resume-link" href="#install-guide">How to save on your phone</a></p>
-        </section>
-
-        <section
-          id="moonlit-meadows" className="collection-intro free-collection"
-          aria-labelledby="collection-title"
-        >
-          <div className="collection-heading">
-            <p className="eyebrow">
-              Collection 001 / Free wallpapers
-            </p>
-
-            <div className="paid-title-row"><h2 id="collection-title">{collection.title}</h2><span className="price-tag free-price">Free</span></div>
-
-            <p className="collection-description">
-              Moonlit fields. Distant hills. A quieter screen.
-            </p>
-          </div>
-
-          <WallpaperCarousel />
-
-          <div className="download-panel">
-            <div className="download-copy">
-              <h2>Keep a little Elsewhere.</h2>
-              <p>All six wallpapers. Yours to download, free.</p>
-            </div>
-
-            <DownloadExperience />
-            <a className="store-secondary free-premium-link" href="#dark-fantasy-space">Explore our premium collection</a>
-          </div>
-
-          <details id="install-guide" className="saving-help">
-            <summary>How to save on your phone</summary>
-
-            <div className="saving-help-content">
-              <p>
-                <strong>iPhone</strong>
-                <br />
-                Download the pack, open it in Files, and tap the ZIP
-                to unpack it. Open an image, then choose Share → Save
-                Image. You can then set it as your wallpaper from
-                Photos or Settings.
-              </p>
-
-              <p>
-                <strong>Android</strong>
-                <br />
-                Download the pack and extract it in your Files app.
-                Open a PNG or JPG in your gallery and choose Set as
-                wallpaper. You can also use Save JPG beneath an
-                individual preview.
-              </p>
-
-              <p>
-                <strong>Opening from TikTok or Instagram?</strong>
-                <br />
-                If the download doesn’t start, use the app’s browser
-                menu to open this page in Safari or Chrome.
-              </p>
-
-              <p>
-                Six original JPG files, {collection.width} ×{" "}
-                {collection.height} pixels each. On desktop, extract
-                the ZIP from your Downloads folder. Dark Fantasy Space includes nine original PNG files.
-              </p>
-            </div>
-          </details>
-        </section>
-
-        <section
-          className="studio-panel"
-          aria-label="Stay with Elsewhere"
-        >
-          <div id="newsletter" className="newsletter-panel">
-            <p className="eyebrow">More worlds for your screen</p>
-
-            <h2>Get the next free collection.</h2>
-
-            <p className="studio-copy">
-              Leave your email and we’ll let you know when the next
-              free wallpapers arrive. You’ll also hear about future
-              paid collections.
-            </p>
-
-            <TrackedForm
-              event="newsletter_submit"
-              action="https://app.kit.com/forms/9990458/subscriptions"
-              method="post"
-              className="newsletter-form"
-            >
-              <label htmlFor="newsletter-email" className="sr-only">
-                Email address for wallpaper updates
-              </label>
-
-              <input
-                id="newsletter-email"
-                type="email"
-                name="email_address"
-                autoComplete="email"
-                required
-                placeholder="Your email address"
-                className="studio-input"
-              />
-
-              <button type="submit" className="studio-button">
-                Notify me
-              </button>
-            </TrackedForm>
-
-            <p className="form-note">
-              Optional. No email needed to download today’s pack.
-            </p>
-          </div>
-
-          <div className="support-panel">
-            <p className="eyebrow">Independent studio</p>
-
-            <h2>Help make the next world.</h2>
-
-            <p className="studio-copy">
-              If you’ve found a wallpaper you love, you can support
-              Elsewhere on Ko-fi.
-            </p>
-
-            <TrackedLink
-              href="https://ko-fi.com/elsewherewalls"
-              target="_blank"
-              rel="noopener noreferrer"
-              event="kofi_click"
-              item="studio"
-              className="support-link"
-            >
-              Support Elsewhere
-              <span aria-hidden="true">↗</span>
-            </TrackedLink>
-          </div>
-        </section>
-
-        <details className="request-panel">
-          <summary>Have a world in mind?</summary>
-
-          <div className="request-content">
-            <p className="studio-copy">
-              Suggest a setting you’d like to see in a future
-              collection.
-            </p>
-
-            <TrackedForm
-              event="request_submit"
-              action="https://app.kit.com/forms/9990644/subscriptions"
-              method="post"
-              className="request-form"
-            >
-              <div className="request-field">
-                <label htmlFor="world-idea">Your world idea</label>
-
-                <input
-                  id="world-idea"
-                  type="text"
-                  name="fields[world_request]"
-                  required
-                  placeholder="A rainy cabin above the clouds…"
-                  className="studio-input"
-                />
-              </div>
-
-              <div className="request-field">
-                <label htmlFor="request-email">Email address</label>
-
-                <input
-                  id="request-email"
-                  type="email"
-                  name="email_address"
-                  autoComplete="email"
-                  required
-                  placeholder="Your email address"
-                  className="studio-input"
-                />
-              </div>
-
-              <button type="submit" className="studio-button">
-                Send idea
-              </button>
-            </TrackedForm>
-          </div>
-        </details>
-
-        <CommissionForm enabled={!!commissionConfig()}/><section id="questions" className="store-faq" aria-labelledby="faq-title">
-          <p className="eyebrow">Before you download</p>
-          <h2 id="faq-title">A little help.</h2>
-          <details className="saving-help"><summary>What do I receive?</summary><div className="saving-help-content"><p>Free collections contain original JPG files. Premium Dark Fantasy Space includes nine original PNGs in one ZIP, without the preview watermarks. Native dimensions are listed with each collection.</p></div></details>
-          <details className="saving-help"><summary>How does premium checkout work?</summary><div className="saving-help-content"><p>When enabled, Square hosts the payment page. After payment is independently verified, your download is offered in the same browser. We never handle card numbers. No subscription or customer account is required.</p></div></details>
-          <details className="saving-help"><summary>I paid but did not get my download.</summary><div className="saving-help-content"><p>Open this site in the browser where you paid, then <Link className="resume-link" href="/purchase/resume">resume your download</Link>. You can recheck and download for seven days. If you lost your browser session, use the support contact on your Square receipt and include the receipt number and purchase email. Never share card details.</p></div></details>
-          <details className="saving-help"><summary>Can I share or resell the files?</summary><div className="saving-help-content"><p>They are made for your personal screen. Please share the collection page, not the master files. No resale or redistribution.</p></div></details>
-          <p className="collection-description">Elsewhere is an independent wallpaper studio creating illustrated digital worlds for your everyday screen.</p>
-        </section>
-        <footer className="site-footer"><a href="mailto:contact.hixx@gmail.com">Contact the studio</a>
-          <p>© 2026 Elsewhere Walls</p>
-
-          <a
-            href="https://www.tiktok.com/@elsewherewalls"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Find us on TikTok <span aria-hidden="true">↗</span>
-          </a>
-        </footer>
-      </div>
-    </main>
-  );
+export default function Home(){
+ const bundleIds:readonly string[]=findProduct(paidBundle.id)?.entitlements??[];const bundlePacks=paidPacks.filter(pack=>bundleIds.includes(pack.id));
+ const count=bundlePacks.reduce((n,p)=>n+p.wallpapers.length,0);
+ const separate=bundlePacks.reduce((n,p)=>n+p.priceCents,0);
+ const bundleReady=bundlePacks.length===bundleIds.length&&bundleIds.length>0;
+ const feature=paidPacks.find(p=>p.id==="the-lanternwood")??paidPacks[0];
+ const ordered=feature?[feature,...paidPacks.filter(p=>p.id!==feature.id)]:paidPacks;
+ const cosmic=paidPacks.find(p=>p.id==="dark-fantasy-space");
+ const lantern=paidPacks.find(p=>p.id==="the-lanternwood");
+ const hero=[cosmic?.wallpapers[0],feature?.wallpapers[0]??cosmic?.wallpapers[1],lantern?.wallpapers[2]??cosmic?.wallpapers[2]].map((art,i)=>({src:art?.previewPath??"/artwork/dark-fantasy-space/"+["crimson-herald","crimson-watcher","event-horizon"][i]+".webp",alt:art?.alt??"Original dark fantasy wallpaper preview"}));
+ return <main className={styles.store}><CampaignCapture/><div className={styles.shell}>
+ <header className={styles.header}><Link href="/" className={styles.wordmark}>Elsewhere<span>WALLS</span></Link><nav aria-label="Store navigation"><a href="#collections">Collections</a><a href="#moonlit-meadows">Free</a><a href="#commissions">Custom</a><Link href="/purchase/resume">My download</Link></nav></header>
+ <section className={styles.hero} aria-labelledby="store-title">
+ <div className={styles.heroCopy}><p className={styles.eyebrow}>Original wallpapers · Independent studio</p><h1 id="store-title">Find your<br/>elsewhere.</h1><p className={styles.heroDescription}>Step into enchanted forests and distant stars. Exclusive dark fantasy wallpapers, from $1.99.</p><div className={styles.actions}>{feature?<Link href={`/collections/${feature.id}`} className={styles.primary}>Explore {feature.title} <span aria-hidden="true">↗</span></Link>:<a href="#collections" className={styles.primary}>Explore collections <span aria-hidden="true">↓</span></a>}<a href="#moonlit-meadows" className={styles.secondary}>Try a free pack</a></div>{bundleReady&&<Link href={`/collections/${paidBundle.id}`} className={styles.heroBundle}>All {bundlePacks.length} collections for {paidBundle.priceLabel} <span>Save {usd(separate-paidBundle.priceCents)}</span></Link>}</div>
+ <div className={styles.heroVisual} aria-label="Illustrative lock-screen examples of three real wallpaper artworks">
+ {hero.map((art,i)=><div className={styles.heroPhone} key={i}><Image src={art.src} width={420} height={747} alt={art.alt} sizes="(max-width:767px) 36vw, 200px" priority={i===1} unoptimized/><div aria-hidden="true" className={styles.heroClock}>9:41</div></div>)}
+ <div className={styles.heroFoot}>Original art · Made for your screen</div></div>
+ </section>
+ <section id="collections" className={styles.section} aria-labelledby="collection-title">
+ <div className={styles.sectionHead}><div><p className={styles.eyebrow}>The premium collections</p><h2 id="collection-title">Worlds worth keeping.</h2></div><p>One-time purchase. Original, unwatermarked downloads.</p></div>
+ <div className={styles.packGrid}>{ordered.map(pack=><article key={pack.id} id={pack.id} className={styles.packCard}><Link href={`/collections/${pack.id}`} className={styles.packLink}><div className={styles.cover}><Image src={pack.wallpapers[0].previewPath} width={420} height={747} alt={pack.wallpapers[0].alt} sizes="(max-width:699px) calc(100vw - 36px), 50vw" loading="lazy" unoptimized/><span className={styles.coverBadge}>{pack.wallpapers.length} wallpapers</span></div><div className={styles.packCopy}><div className={styles.packTitle}><h3>{pack.title}</h3><strong>{pack.priceLabel}<small> USD</small></strong></div><p>{pack.description}</p><span className={styles.packCTA}>Explore collection <span aria-hidden="true">↗</span></span></div></Link></article>)}</div>
+ {bundleReady&&<article className={styles.bundle}><div className={styles.bundleArt} aria-label={`${bundlePacks.length} individual collections in the bundle`} style={{gridTemplateColumns:`repeat(${bundlePacks.length},minmax(0,1fr))`}}>{bundlePacks.map(pack=><Image key={pack.id} src={pack.wallpapers[0].previewPath} width={420} height={747} alt={pack.title+" preview"} sizes="(max-width:699px) 23vw, 120px" loading="lazy" unoptimized/>)}</div><div className={styles.bundleCopy}><p className={styles.eyebrow}>Complete collection</p><h3>{paidBundle.title}</h3><p>{count} original wallpapers across {bundlePacks.length} worlds. One purchase.</p><div className={styles.bundlePrice}><strong>{paidBundle.priceLabel}<small> USD</small></strong><span>{usd(separate)} if bought separately · Save {usd(separate-paidBundle.priceCents)}</span></div><Link href={`/collections/${paidBundle.id}`} className={styles.primary}>Explore the bundle <span aria-hidden="true">↗</span></Link></div></article>}
+ </section>
+ <section id="moonlit-meadows" className={styles.free} aria-labelledby="free-title"><div className={styles.freeCopy}><p className={styles.eyebrow}>Complimentary collection</p><h2 id="free-title">Moonlit Meadows.</h2><p>Moonlit fields. Distant hills. A quieter screen. Six original wallpapers, yours to keep for free.</p><DownloadExperience/><p className={styles.note}>No email or account required. Save a single JPG from the gallery, or download the full ZIP.</p></div><WallpaperCarousel/></section>
+ <section className={styles.help} id="install-guide" aria-labelledby="install-title"><p className={styles.eyebrow}>A little help</p><h2 id="install-title">Make it your wallpaper.</h2><div className={styles.helpGrid}><div><strong>1. Download</strong><p>Free packs are available immediately. Premium packs unlock after Square verifies payment.</p></div><div><strong>2. Open</strong><p>Open the ZIP in Files on iPhone, or your file manager on Android. Tap an image to open it.</p></div><div><strong>3. Enjoy</strong><p>Save the image to Photos or your gallery, then set it as your wallpaper. If the in-app browser blocks downloads, open the collection in your phone browser.</p></div></div></section>
+ <section className={styles.custom} id="commissions" aria-labelledby="commission-examples-title"><div className={styles.customIntro}><p className={styles.eyebrow}>Original custom artwork</p><h2 id="commission-examples-title">Your own elsewhere.</h2><p>A favorite landscape, matching screens, or a world that lives only in your imagination. Share your idea, and we’ll send a quote before any work or payment.</p><div className={styles.customPrices}><div><strong>From $15</strong><span>One wallpaper</span></div><div><strong>From $25</strong><span>Matching set</span></div><div><strong>From $40</strong><span>Complex illustration</span></div></div><p className={styles.note}>Starting prices, in USD. Final quote depends on complexity. Original work only; there is no charge to submit a request.</p></div><div className={styles.exampleArt} aria-label="Examples of Elsewhere's original art styles"><Image src="/artwork/moonlit-meadows/lilac-valley.webp" width={940} height={1672} alt="A purple moonlit valley with pink blooms" sizes="(max-width:699px) 43vw, 190px" loading="lazy" unoptimized/><Image src={cosmic?.wallpapers[0].previewPath??"/artwork/moonlit-meadows/last-light.webp"} width={420} height={747} alt={cosmic?.wallpapers[0].alt??"A golden sunset over a field"} sizes="(max-width:699px) 43vw, 190px" loading="lazy" unoptimized/><p>Illustrative style examples from the studio’s original collections, not past client commissions.</p></div><div className={styles.commissionForm}><CommissionForm enabled={!!commissionConfig()} compact/></div></section>
+ <section className={styles.studio} aria-labelledby="newsletter-title"><div id="newsletter"><p className={styles.eyebrow}>Stay a little longer</p><h2 id="newsletter-title">New worlds in your inbox.</h2><p>Get occasional collection updates and the next free wallpaper pack.</p><TrackedForm event="newsletter_submit" action="https://app.kit.com/forms/9990458/subscriptions" method="post" className="newsletter-form"><label htmlFor="newsletter-email" className="sr-only">Email address</label><input id="newsletter-email" type="email" name="email_address" autoComplete="email" required placeholder="Your email address" className="studio-input"/><button type="submit" className="studio-button">Notify me</button></TrackedForm><p className={styles.note}>Optional. Download without signing up.</p></div><div><p className={styles.eyebrow}>Independent studio</p><h2>Support Elsewhere.</h2><p>If you’ve found a world you love, support the studio through Ko-fi.</p><TrackedLink href="https://ko-fi.com/elsewherewalls" target="_blank" rel="noopener noreferrer" event="kofi_click" item="studio" className={styles.secondary}>Support the studio ↗</TrackedLink></div></section>
+ <section className={styles.faq} aria-labelledby="faq-title"><p className={styles.eyebrow}>Questions</p><h2 id="faq-title">Before you download.</h2><details><summary>What do I receive?</summary><p>Free packs contain downloadable original JPGs. Premium collections contain original art without preview watermarks. Each collection includes enhanced 2160 × 3840 JPGs (upscaled, not native 4K). Dark Fantasy Space also includes its original 940–941 × 1672 PNGs. Each collection page shows every preview.</p></details><details><summary>How does checkout work?</summary><p>When enabled, Square hosts the checkout. After independently verified payment, downloads are available in the same browser. We never handle card numbers. No subscription or Elsewhere account is required.</p></details><details><summary>I paid but haven’t received my download.</summary><p>Open Elsewhere in the browser where you paid and <Link href="/purchase/resume">resume your download</Link>. If you saved a private recovery code after your verified purchase, restore it there on any browser. If you lost both the code and browser session, use the support contact on your Square receipt and include the receipt number and purchase email. Never share card details.</p></details><details><summary>Can I share or resell the files?</summary><p>These images are for your personal screen. Please share the collection page, not the original files. No resale or redistribution.</p></details></section>
+ <footer className={styles.footer}><span>© 2026 Elsewhere Walls</span><a href="mailto:contact.hixx@gmail.com">Contact</a><a href="https://www.tiktok.com/@elsewherewalls" target="_blank" rel="noopener noreferrer">TikTok ↗</a><Link href="/purchase/resume">Resume download</Link></footer>
+ </div></main>
 }

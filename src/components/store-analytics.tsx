@@ -1,3 +1,4 @@
 "use client";
-import { Analytics } from "@vercel/analytics/next";
-export default function StoreAnalytics(){return <Analytics beforeSend={event=>{try{const path=new URL(event.url).pathname;return path.startsWith("/purchase")||path.startsWith("/api/")?null:event}catch{return null}}}/>}
+import {Analytics} from "@vercel/analytics/next";
+import {safeStoreAnalyticsURL} from "@/lib/campaign";
+export default function StoreAnalytics(){return <Analytics beforeSend={event=>{const url=safeStoreAnalyticsURL(event.url);return url?{...event,url}:null}}/>}

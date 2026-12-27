@@ -11,17 +11,19 @@ export function validateCommission(raw:unknown):Commission|null{
  return {name,email,type,device,budget,deadline,details,consent:true};
 }
 export const commissionReceipt=()=>randomBytes(12).toString("hex");
-export function commissionRatePath(secret:string,scope:string,now=Date.now()){
+export type CommissionEnvironment="production"|"preview";
+const commissionPrefix=(environment:CommissionEnvironment)=>environment==="production"?"commissions/":"commissions/preview/";
+export function commissionRatePath(secret:string,scope:string,now=Date.now(),environment:CommissionEnvironment="production"){
  const hash=createHmac("sha256",secret).update(scope+"|"+Math.floor(now/900000)).digest("hex");
- return "commissions/rate/"+hash+".json";
+ return commissionPrefix(environment)+"rate/"+hash+".json";
 }
 export type CommissionStore=(path:string,value:string)=>Promise<void>;
-export async function storeCommission(data:Commission,ip:string,secret:string,write:CommissionStore,now=Date.now()){
+export async function storeCommission(data:Commission,ip:string,secret:string,write:CommissionStore,now=Date.now(),environment:CommissionEnvironment="production"){
  const receipt=commissionReceipt();
  const receivedAt=new Date(now).toISOString();
- const rate=commissionRatePath(secret,ip,now);
+ const rate=commissionRatePath(secret,ip,now,environment);
  try{await write(rate,JSON.stringify({createdAt:receivedAt}))}
  catch{return {status:"limited" as const}}
- try{await write("commissions/requests/"+receipt+".json",JSON.stringify({receipt,receivedAt,...data}));return {status:"accepted" as const,receipt}}
+ try{await write(commissionPrefix(environment)+"requests/"+receipt+".json",JSON.stringify({receipt,receivedAt,...data}));return {status:"accepted" as const,receipt}}
  catch{return {status:"unavailable" as const}}
 }

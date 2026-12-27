@@ -1,6 +1,7 @@
 "use client";
 
 import { track } from "@vercel/analytics";
+import { readCampaign } from "@/lib/campaign";
 import type { ComponentProps } from "react";
 
 type EventName =
@@ -18,7 +19,8 @@ function record(
 ) {
   // Tracking failures must never block downloads or forms.
   try {
-    track(event, properties);
+    const campaign=readCampaign();
+    track(event, campaign?{...properties,campaign}:properties);
   } catch {
     // Allow the visitor's action to continue normally.
   }

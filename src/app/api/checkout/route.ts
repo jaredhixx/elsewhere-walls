@@ -1,31 +1,25 @@
-import { NextRequest,NextResponse } from "next/server";
-import {checkoutConfig,ensurePrivatePack,squareTransport} from "@/lib/paid-checkout-server";
-import {checkoutRequest,cookieName,newAttempt,sealSession,sessionFor,SESSION_MS,trustedSquareCheckoutUrl} from "@/lib/paid-checkout-core";
+import {NextRequest,NextResponse} from "next/server";
+import {checkoutConfig,ensureProductAssets,squareTransport} from "@/lib/paid-checkout-server";
+import {cookieName,SESSION_MS} from "@/lib/paid-checkout-core";
+import {submittedProduct,startCheckout} from "@/lib/checkout-start-core";
+import type {ProductId} from "@/lib/product-contract";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
-
 export async function POST(req:NextRequest){
  const config=checkoutConfig();
  if(!config)return new NextResponse("Checkout is not available yet.",{status:503,headers:{"Cache-Control":"no-store"}});
- if(req.headers.get("origin")!==config.origin)return new NextResponse("Invalid checkout origin",{status:403});
- let phase="private-pack";
+ if(req.headers.get("origin")!==config.origin)return new NextResponse("Invalid checkout origin",{status:403,headers:{"Cache-Control":"no-store"}});
+ let phase="parse",sku:ProductId="dark-fantasy-space";
  try{
-  // No merchant payment link is created until private product storage is verified.
-  await ensurePrivatePack(config);
-  phase="square-create";
-  const attempt=newAttempt();
-  const result=await squareTransport(config)("/v2/online-checkout/payment-links",{method:"POST",body:JSON.stringify(checkoutRequest(attempt,config.locationId,config.origin,config.supportEmail))}) as {payment_link?:{order_id?:string;url?:string}};
-  phase="square-response";
-  const orderId=result.payment_link?.order_id,url=result.payment_link?.url;
-  if(!orderId||!url)throw Error("Missing checkout link");
-  phase="session";
-  const session=sessionFor(attempt,orderId,config.locationId,config.mode);
-  phase="trusted-host";
-  const response=NextResponse.redirect(trustedSquareCheckoutUrl(url,config.mode),303);
-  phase="cookie";
-  response.cookies.set(cookieName(attempt),sealSession(session,config.cookieSecret),{httpOnly:true,secure:true,sameSite:"lax",path:"/",maxAge:SESSION_MS/1000,priority:"high"});
-  response.headers.set("Cache-Control","no-store");
-  response.headers.set("Referrer-Policy","no-referrer");
-  return response;
- }catch{console.warn("[checkout] start failed",{phase,mode:config.mode});return NextResponse.redirect(new URL("/?checkout=unavailable#dark-fantasy-space",config.origin),303)}
+  const contentType=req.headers.get("content-type")||"";
+  if(Number(req.headers.get("content-length")||0)>4096)return new NextResponse("Invalid checkout",{status:413,headers:{"Cache-Control":"no-store"}});
+  const body=await req.text();if(Buffer.byteLength(body)>4096)return new NextResponse("Invalid checkout",{status:413,headers:{"Cache-Control":"no-store"}});
+  const values=contentType.includes("application/x-www-form-urlencoded")?new URLSearchParams(body).getAll("sku"):[];
+  if((!contentType&&body.trim())||(contentType&&!contentType.includes("application/x-www-form-urlencoded")))return new NextResponse("Invalid checkout",{status:400,headers:{"Cache-Control":"no-store"}});
+  const selected=submittedProduct(values);if(!selected)return new NextResponse("Unknown collection",{status:400,headers:{"Cache-Control":"no-store"}});sku=selected;
+  const result=await startCheckout(sku,config,ensureProductAssets,squareTransport(config),p=>{phase=p});
+  phase="cookie";const response=NextResponse.redirect(result.redirect,303);
+  response.cookies.set(cookieName(result.attempt),result.cookie,{httpOnly:true,secure:true,sameSite:"lax",path:"/",maxAge:SESSION_MS/1000,priority:"high"});
+  response.headers.set("Cache-Control","no-store");response.headers.set("Referrer-Policy","no-referrer");return response;
+ }catch{console.warn("[checkout] start failed",{phase,mode:config.mode});const denied=NextResponse.redirect(new URL("/collections/"+sku+"?checkout=unavailable",config.origin),303);denied.headers.set("Cache-Control","no-store");denied.headers.set("Referrer-Policy","no-referrer");return denied}
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { track } from "@vercel/analytics";
+import { readCampaign } from "@/lib/campaign";
 import { freeCollection as collection } from "@/lib/collections";
 import { TrackedLink } from "@/components/tracked-actions";
 
@@ -35,9 +36,11 @@ export default function DownloadExperience() {
     setDownloadRequested(true);
 
     try {
+      const campaign=readCampaign();
       track("pack_download", {
         item: location,
         collection: collection.id,
+        ...(campaign?{campaign}:{}),
       });
     } catch {
       // Analytics must never prevent the download.

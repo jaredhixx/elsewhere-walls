@@ -2,7 +2,7 @@
 import { useState,type FormEvent } from "react";
 import {premiumEvent} from "@/lib/premium-analytics";
 const TYPES=["Phone wallpaper","Desktop wallpaper","Matching wallpaper set","Other original art"]; const DEVICES=["iPhone","Android phone","Desktop / laptop","Tablet","Other / multiple devices"];
-export default function CommissionForm({enabled}:{enabled:boolean}){
+export default function CommissionForm({enabled,compact=false}:{enabled:boolean;compact?:boolean}){
  const [busy,setBusy]=useState(false),[receipt,setReceipt]=useState(""),[error,setError]=useState("");
  async function submit(e:FormEvent<HTMLFormElement>){
  e.preventDefault();if(!enabled||busy)return;
@@ -14,8 +14,8 @@ export default function CommissionForm({enabled}:{enabled:boolean}){
  setReceipt(body.receipt);premiumEvent("commission_receipt");f.reset();
  }catch{setError("Your request wasn't saved. Please try again.")}finally{setBusy(false)}
  }
- return <section id="commissions" className="commission-section" aria-labelledby="commission-title">
- <div><p className="eyebrow">Made for you / Custom art</p><h2 id="commission-title">Your own elsewhere.</h2><p>Request a paid custom commission. Share your idea and budget; we will review and send a quote before any payment or work begins. Original artwork only.</p></div>
+ return <section id={compact?undefined:"commissions"} className="commission-section" aria-labelledby="commission-title">
+ <div>{!compact&&<p className="eyebrow">Made for you / Custom art</p>}<h2 id="commission-title">{compact?"Request a quote.":"Your own elsewhere."}</h2><p>Share your idea and budget. We will review and send a quote before any payment or work begins. Original artwork only.</p></div>
  {!enabled?<p className="commission-notice">Commission requests online are not open yet. For a paid custom quote, email <a href="mailto:contact.hixx@gmail.com">contact.hixx@gmail.com</a>.</p>:receipt?<div className="commission-notice" role="status"><strong>Request received.</strong><p>Keep this reference: {receipt}</p><p>No payment has been taken. The studio will review your request before sending a quote.</p></div>:<form className="commission-form" onSubmit={submit}>
  <div className="commission-pair"><label>Name<input name="name" required maxLength={80} autoComplete="name" /></label><label>Email<input name="email" type="email" required maxLength={180} autoComplete="email" /></label></div>
  <div className="commission-pair"><label>Request type<select name="type" required defaultValue=""><option value="" disabled>Select a type</option>{TYPES.map(t=><option key={t}>{t}</option>)}</select></label><label>Device or use<select name="device" required defaultValue=""><option value="" disabled>Select a device</option>{DEVICES.map(d=><option key={d}>{d}</option>)}</select></label></div>

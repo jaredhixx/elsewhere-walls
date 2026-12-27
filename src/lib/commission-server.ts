@@ -11,5 +11,5 @@ export function commissionConfig(){
 export async function submitCommission(data:Commission,ip:string,secret:string){
  return storeCommission(data,ip,secret,async(path,value)=>{
   await put(path,value,{access:"private",addRandomSuffix:false,allowOverwrite:false,contentType:"application/json"});
- });
+ },Date.now(),process.env.VERCEL_ENV==="production"?"production":"preview");
 }
